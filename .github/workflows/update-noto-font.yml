@@ -1,0 +1,54 @@
+name: Update Noto font Cask
+
+on:
+  schedule:
+    # Every Monday at 09:25 Taiwan time.
+    - cron: "25 9 * * 1"
+      timezone: "Asia/Taipei"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-noto-font-cask
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Test updater
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Check latest release and verify fonts
+        run: python3 scripts/update_noto_font_cask.py
+
+      - name: Validate Cask syntax
+        run: ruby -c Casks/font-noto-nerd.rb
+
+      - name: Check patch formatting
+        run: git diff --check
+
+      - name: Open update PR when the pinned version changes
+        uses: peter-evans/create-pull-request@v8
+        with:
+          add-paths: Casks/font-noto-nerd.rb
+          branch: automation/update-noto-font
+          delete-branch: true
+          commit-message: "chore(cask): update Noto font release"
+          title: "chore(cask): update Noto font release"
+          body: |
+            Automated weekly update from the latest
+            [Nerd Fonts GitHub release](https://github.com/ryanoasis/nerd-fonts/releases/latest).
+
+            The updater validates the release tag, Noto.tar.xz download URL,
+            archive size, and SHA-256 against the GitHub release asset digest.
+            It also checks that the archive contains every declared font file.
+            Only the version and SHA-256 change; the selected font weights remain unchanged.
+
+            Please review and merge manually. No automatic merge is enabled.
