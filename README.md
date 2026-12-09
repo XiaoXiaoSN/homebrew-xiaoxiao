@@ -35,11 +35,11 @@ tccutil reset ScreenCapture com.lwouis.alt-tab-macos
 
 Then grant the permissions again in System Settings > Privacy & Security. The Cask does not run these resets automatically.
 
-## Monthly AltTab Cask updates
+## Weekly AltTab Cask updates
 
-The [Update AltTab unlocked Cask](.github/workflows/update-alt-tab.yml) workflow runs
-on the first day of every month at **09:15 Asia/Taipei** and can also be started
-manually using **Actions → Update AltTab unlocked Cask → Run workflow**.
+The [Weekly AltTab unlocked Cask updates](.github/workflows/update-alt-tab.yml) workflow runs
+every Monday at **09:15 Asia/Taipei** and can also be started manually using
+**Actions → Weekly AltTab unlocked Cask updates → Run workflow**.
 
 The workflow compares the Cask with the upstream GitHub **latest release**, checks
 the expected ZIP filename, validates its published SHA-256, downloads the archive
@@ -56,6 +56,17 @@ brew upgrade --cask xiaoxiaosn/xiaoxiao/alt-tab-macos-free
 To allow the workflow to open PRs with `GITHUB_TOKEN`, enable
 **Settings → Actions → General → Workflow permissions → Allow GitHub Actions
 to create and approve pull requests** in this repository.
+
+If an automated update PR shows **Approve workflows to run**, a repository writer
+must approve its CI runs before reviewing their results. GitHub places
+`pull_request` workflows triggered by `GITHUB_TOKEN` in an approval-required state.
+See [GitHub's token-triggered workflow documentation](https://docs.github.com/en/actions/concepts/security/github_token#when-github_token-triggers-workflow-runs).
+
+GitHub can disable scheduled workflows in public repositories after 60 days
+without repository activity. If updates stop, open the workflow in **Actions**, use
+**Enable workflow** when it is disabled, and then **Run workflow** to check now.
+Scheduled execution can also be delayed; check the workflow's latest run when
+troubleshooting. See [GitHub's schedule documentation](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
 
 Run offline updater tests locally with:
 
