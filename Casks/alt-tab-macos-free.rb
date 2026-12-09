@@ -13,11 +13,12 @@ cask "alt-tab-macos-free" do
     strategy :github_latest
   end
 
+  conflicts_with cask: "alt-tab"
   depends_on macos: :monterey
 
-  conflicts_with cask: "alt-tab"
-
   app "AltTab.app"
+
+  uninstall quit: "com.lwouis.alt-tab-macos"
 
   caveats <<~EOS
     This is an unofficial, self-signed build that is not notarized by Apple.
