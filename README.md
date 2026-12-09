@@ -62,3 +62,26 @@ Run offline updater tests locally with:
 ```bash
 python3 -m unittest discover -s tests -v
 ```
+
+## Noto font Cask updates
+
+The [Update Noto font Cask](.github/workflows/update-noto-font.yml) workflow checks
+the latest Nerd Fonts release every **Monday at 09:25 Asia/Taipei**. It can also
+be started manually using **Actions → Update Noto font Cask → Run workflow**.
+
+The updater requires the version-pinned `Noto.tar.xz` Cask. It verifies the
+release tag, expected archive URL, published SHA-256, actual download size and
+checksum, and that the archive contains every font declared by the Cask. Only
+the version and checksum change; the nine selected monospaced weights remain
+unchanged. A downgrade or a changed checksum for the same version is not applied.
+
+Updates open a PR on `automation/update-noto-font` for manual review and merge.
+The workflow uses the same **Allow GitHub Actions to create and approve pull
+requests** repository setting described above. After merging an update, run:
+
+```bash
+brew update
+brew upgrade --cask xiaoxiaosn/xiaoxiao/font-noto-nerd
+```
+
+Run its offline tests with `python3 -m unittest discover -s tests -v`.
