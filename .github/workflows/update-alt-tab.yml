@@ -1,9 +1,9 @@
-name: Update AltTab unlocked Cask
+name: Weekly AltTab unlocked Cask updates
 
 on:
   schedule:
-    # First day of every month at 09:15 Taiwan time.
-    - cron: "15 9 1 * *"
+    # Every Monday at 09:15 Taiwan time.
+    - cron: "15 9 * * 1"
       timezone: "Asia/Taipei"
   workflow_dispatch:
 
@@ -43,7 +43,7 @@ jobs:
           commit-message: "chore(cask): update AltTab unlocked release"
           title: "chore(cask): update AltTab unlocked release"
           body: |
-            Automated monthly update from the latest
+            Automated weekly update from the latest
             [AltTab unlocked GitHub release](https://github.com/filipef101/alt-tab-macos-free/releases/latest).
 
             The updater validates the release tag, download URL, archive size,
