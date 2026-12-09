@@ -1,31 +1,33 @@
 class Pokesay < Formula
-  desc '"pokesay" is like "cowsay" but for pokémon.'
+  desc "Pokémon-themed cowsay and cowthink"
   homepage "https://github.com/XiaoXiaoSN/pokesay"
-  url "https://github.com/XiaoXiaoSN/pokesay/tarball/v1.0.1"
-  sha256 "43511be3dbb52b380bf7501e3b06a0a17ee0349d0246601537481ca811753a4a"
-  version "v1.0.1"
+  url "https://github.com/XiaoXiaoSN/pokesay/archive/refs/tags/v1.0.1.tar.gz"
+  sha256 "0a2febe2ff7d762ae15336dc74c1d4f1e58a04f351907fd72ef4058dfa83b81a"
+  license "MIT"
+  revision 1
 
-  depends_on "cowsay" => :recommended
-  depends_on "coreutils" => [:recommended, "with-default-names"] if not OS.linux?
+  depends_on "cowsay"
 
-  # `with-default-names` installs `gshuf` as `shuf`.
-
-  # `coreutils` can't be installed on linux AFAIK. But linux already
-  # has `shuf`, so no need for that.
+  on_macos do
+    depends_on "coreutils"
+  end
 
   def install
-    system "cp", "-r", "./cows", "#{prefix}/cows"
-    system "cp", "pokemonsay.sh", "pokesay"
-    system "cp", "pokemonthink.sh", "pokethink"
+    pkgshare.install "cows"
 
-    inreplace "pokesay", /^pokemon_path=.*$/, "pokemon_path=#{prefix}/cows"
-    # inreplace "pokemonsay", /\bshuf\b/, "gshuf" if not OS.linux?
+    inreplace "pokemonsay.sh", /^pokemon_path=.*$/, "pokemon_path=\"#{pkgshare}/cows\""
+    inreplace "pokemonsay.sh", /\bshuf\b/, "\"#{formula_opt_bin("coreutils")}/gshuf\"" if OS.mac?
+    inreplace "pokemonthink.sh", "./pokemonsay.sh --think $@", "exec \"#{bin}/pokesay\" --think \"$@\""
 
-    bin.install "pokesay"
-    bin.install "pokethink"
+    bin.install "pokemonsay.sh" => "pokesay", "pokemonthink.sh" => "pokethink"
   end
 
   test do
-    system "false"
+    assert_match "< hello >", shell_output("#{bin}/pokesay -p Pikachu hello")
+    assert_match "( hello )", shell_output("#{bin}/pokethink -p Pikachu hello")
+    assert_match "< random hello >", shell_output("#{bin}/pokesay random hello")
+
+    (testpath/"Pikachu copy.cow").write((pkgshare/"cows/Pikachu.cow").read)
+    assert_match "( hello )", shell_output("#{bin}/pokethink -f '#{testpath}/Pikachu copy.cow' hello")
   end
 end
