@@ -1,0 +1,91 @@
+name: Check tap
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-tap-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline:
+    name: Offline tests and Ruby syntax
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Test release updaters
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Check all Formula and Cask Ruby syntax
+        run: find Formula Casks -name '*.rb' -print0 | xargs -0 -n 1 ruby -c
+
+  homebrew:
+    name: Homebrew on macOS
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      HOMEBREW_NO_ANALYTICS: 1
+      HOMEBREW_NO_INSTALL_CLEANUP: 1
+    steps:
+      # This action checks out the event SHA as a local, trusted tap.
+      - name: Set up Homebrew
+        uses: Homebrew/actions/setup-homebrew@1f8e202ffddf94def7f42f6fa3a482e821489f9c # 2026.07.10.1
+        with:
+          stable: true
+
+      - name: Check Formula and Cask style
+        run: brew style Formula/*.rb Casks/*.rb
+
+      - name: Audit packages
+        run: |
+          brew audit --strict --formula xiaoxiaosn/xiaoxiao/pokesay
+          # A pinned release remains valid when upstream publishes a newer one.
+          # Without --new, third-party casks do not require Apple notarization.
+          brew audit --strict --online --cask --except=livecheck_version \
+            xiaoxiaosn/xiaoxiao/font-noto-nerd \
+            xiaoxiaosn/xiaoxiao/alt-tab-macos-free
+
+      - name: Install and test pokesay
+        run: |
+          brew install --build-from-source xiaoxiaosn/xiaoxiao/pokesay
+          brew test xiaoxiaosn/xiaoxiao/pokesay
+          brew uninstall xiaoxiaosn/xiaoxiao/pokesay
+
+      - name: Install and check the nine selected font weights
+        run: |
+          brew install --cask xiaoxiaosn/xiaoxiao/font-noto-nerd
+          for weight in Black Bold ExtraBold ExtraLight Light Medium Regular SemiBold Thin; do
+            test -s "$HOME/Library/Fonts/NotoSansMNerdFontMono-${weight}.ttf"
+          done
+          brew uninstall --cask xiaoxiaosn/xiaoxiao/font-noto-nerd
+          for weight in Black Bold ExtraBold ExtraLight Light Medium Regular SemiBold Thin; do
+            test ! -e "$HOME/Library/Fonts/NotoSansMNerdFontMono-${weight}.ttf"
+          done
+
+      - name: Verify the AltTab archive and app bundle without launching it
+        run: |
+          cask=xiaoxiaosn/xiaoxiao/alt-tab-macos-free
+          brew fetch --retry --cask "$cask"
+          archive="$(brew --cache --cask "$cask")"
+          version="$(brew info --json=v2 --cask "$cask" | python3 -c 'import json, sys; print(json.load(sys.stdin)["casks"][0]["version"])')"
+          alt_tab_stage="$(mktemp -d)"
+          trap 'rm -rf "$alt_tab_stage"' EXIT
+          unzip -t "$archive"
+          unzip -q "$archive" -d "$alt_tab_stage"
+          plist="$alt_tab_stage/AltTab.app/Contents/Info.plist"
+          plutil -lint "$plist"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")" = com.lwouis.alt-tab-macos
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist")" = "$version"
+          executable="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$plist")"
+          test -x "$alt_tab_stage/AltTab.app/Contents/MacOS/$executable"
