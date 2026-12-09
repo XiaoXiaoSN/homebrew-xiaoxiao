@@ -1,6 +1,7 @@
 # This Cask is a partial copy from the official Homebrew repository:
 # https://github.com/Homebrew/homebrew-cask/blob/main/Casks/font/font-n/font-noto-nerd-font.rb
-# It includes only the Monospaced variant of the Noto Nerd Font to reduce download size.
+# It installs nine selected monospaced weights to reduce the installed font set.
+# The upstream tar.xz archive contains the same fonts as the ZIP in a smaller download.
 #
 # Terminology:
 # - Noto: A font family commissioned by Google under the Apache License 2.0.
@@ -10,11 +11,12 @@
 # - Nerd Font: A font patched with a large number of developer-oriented icons and glyphs.
 
 cask "font-noto-nerd" do
-  version "3.4.0"
-  sha256 "eb9038a1b788a3a3ee34324f5b2277954a1c301d241b0cc7b62e5ff890b544b9"
+  version "3.5.1"
+  sha256 "818deb4370c71315986b7d7a92c0dc508dd785a8d57f7cdfa871397a3a3834ab"
 
-  url "https://github.com/ryanoasis/nerd-fonts/releases/download/v#{version}/Noto.zip"
+  url "https://github.com/ryanoasis/nerd-fonts/releases/download/v#{version}/Noto.tar.xz"
   name "Noto Nerd Font (Monospaced)"
+  desc "Selected monospaced Noto Sans Nerd Font weights"
   homepage "https://github.com/ryanoasis/nerd-fonts"
 
   livecheck do
