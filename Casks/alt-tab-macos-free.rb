@@ -1,6 +1,6 @@
 cask "alt-tab-macos-free" do
-  version "11.10.2"
-  sha256 "5c9c2eda83551fcc49f33c3dc4332c0b203e3b7c0830855b2bd222bcf48c02eb"
+  version "11.11.0"
+  sha256 "711e481898f15e97c168a4a1c01e0fbb990ac77bb7c9a048aefe214c6bd261e5"
 
   url "https://github.com/filipef101/alt-tab-macos-free/releases/download/v#{version}-unlocked/AltTab-#{version}-unlocked.zip"
   name "AltTab (Unlocked)"
